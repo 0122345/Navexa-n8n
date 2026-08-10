@@ -1,0 +1,25 @@
+# Local smoke-test for the Railway image before deploying — build and run
+# the exact same Dockerfile, backed by a named volume so n8n's data
+# (workflows/credentials/config) survives `docker compose down`/`up`.
+#
+#   docker compose up --build
+#   open http://localhost:5678
+#
+# This does NOT seed any workflows/credentials — see README.md "Migrating
+# the existing local workflows" for that (export from n8n-navexa, import
+# here or directly into the Railway volume).
+services:
+  n8n:
+    build: .
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      WEBHOOK_URL: ${WEBHOOK_URL:-http://localhost:5678/}
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
